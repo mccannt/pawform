@@ -10,7 +10,7 @@ for(const [bed,w,d] of [['standard',256,256],['mini',180,180],['large',325,320],
   const data=output(m,false),files=unzipSync(data)
   const settings=JSON.parse(strFromU8(files['Metadata/project_settings.config']))
   assert.deepEqual(settings.printable_area,['0x0',w+'x0',w+'x'+d,'0x'+d])
-  assert.deepEqual(settings.filament_colour,['#FF9227','#FFFFFF'])
+  assert.deepEqual(settings.filament_colour,['#884800','#FFFFFF'])
   const transform=strFromU8(files['3D/3dmodel.model']).match(/transform="([^"]+)"/)[1].split(' ').map(Number)
   assert.equal(transform[9],w/2)
   assert.equal(transform[10]+m.cy,d/2)

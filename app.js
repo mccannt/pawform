@@ -32,7 +32,8 @@ $('theme').onclick=()=>{
 }
 refreshTheme()
 const fonts=new Map(),back=[],forward=[]
-let s={...initial},model,x=0,y=0,zoom=1,closeUp=false
+const defaultTilt=.83,defaultYaw=.56
+let s={...initial},model,x=defaultTilt,y=defaultYaw,zoom=1,closeUp=false
 function add(name,b){
 let parsed=font(b),family='Font'+fonts.size
 let face=new FontFace(family,b);document.fonts.add(face);face.load().catch(()=>{})
@@ -57,6 +58,7 @@ slider('sizing','top','Details',.4,2,.2)
 slider('holes','hole','Hole size',3,9,.5)
 document.querySelectorAll('[data-i]').forEach(el=>{el.prepend(createElement(icons[el.dataset.i]));if(el.title)el.setAttribute('aria-label',el.title)})
 function draw(){
+canvas.parentElement.classList.toggle('studio', $('showBed').checked)
 $('bedView').querySelector('span').textContent=closeUp?'Fit bed':'Close-up'
 if(model)paint(canvas,model,x,y,zoom,$('showBed').checked,closeUp);$('zoom').textContent=Math.round(zoom*100)+'%'}
 function refresh(){
@@ -99,7 +101,7 @@ catch{modal('Font unavailable','<p>Try a static .ttf, .otf or .woff font.</p>')}
 function magnify(k){zoom=Math.max(.4,Math.min(closeUp?3:10,k));draw()}
 $('minus').onclick=()=>magnify(zoom-.1);$('plus').onclick=()=>magnify(zoom+.1)
 $('front').onclick=()=>{x=y=0;magnify(1)}
-$('home').onclick=()=>{closeUp=false;$('showBed').checked=true;x=y=0;magnify(1)}
+$('home').onclick=()=>{closeUp=false;$('showBed').checked=true;x=defaultTilt;y=defaultYaw;magnify(1)}
 $('home').title='Fit printer bed'
 $('home').setAttribute('aria-label','Fit printer bed')
 $('showBed').onchange=draw
