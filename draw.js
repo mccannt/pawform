@@ -1,7 +1,7 @@
 import {plate} from './plate'
 
 const shade=(hex,k)=>'rgb('+hex.slice(1).match(/../g).map(x=>Math.round(k>1?255-(255-parseInt(x,16))*(2-k):parseInt(x,16)*k)).join(',')+')'
-export function paint(canvas,model,x,y,zoom,showBed,closeUp){
+export function paint(canvas,model,x,y,zoom,showBed,closeUp,framing){
 let w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,Math.max(1.5,devicePixelRatio))
 canvas.width=w*d;canvas.height=h*d
 let ctx=canvas.getContext('2d'),small=matchMedia('(max-width:800px)').matches
@@ -11,8 +11,10 @@ let a=Math.cos(x),b=Math.sin(x),c=Math.cos(y),e=Math.sin(y),cx=w*d/2,cy=(h/2-(sm
 const front=a>0
 // Yaw around the plate normal, then tilt around the horizontal screen axis.
 const plane=new DOMMatrix([c,a*e,-e,a*c,0,0])
-const span=(W,H)=>[Math.abs(c)*W+Math.abs(e)*H,
-  Math.abs(a)*(Math.abs(e)*W+Math.abs(c)*H)]
+// Fit against the last requested view. The live angles only project the scene.
+const fitCos=Math.abs(Math.cos(framing.yaw)), fitSin=Math.abs(Math.sin(framing.yaw))
+const span=(W,H)=>[fitCos*W+fitSin*H,
+  Math.abs(Math.cos(framing.tilt))*(fitSin*W+fitCos*H)]
 if(!closeUp&&model.bed){
   const W=Math.max(model.bed.width,model.width),H=Math.max(model.bed.depth,model.height)
   const [across,down]=span(W,H)
