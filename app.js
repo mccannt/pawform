@@ -1,0 +1,112 @@
+import {start,font,design,output} from './model'
+import {initial} from './settings'
+import {paint} from './draw'
+import F0 from './chewy.woff'
+import F1 from './berkshire-swash.woff'
+import F2 from './concert-one.woff'
+import F3 from './grand-hotel.woff'
+import F4 from './ultra.woff'
+import F5 from './alfa-slab-one.woff'
+import F6 from './leckerli-one.woff'
+import F7 from './shrikhand.woff'
+import Winter from './mountains-of-christmas.woff'
+import Pacifico from './pacifico.woff'
+import Lobster from './lobster.woff'
+import Fredoka from './fredoka.woff'
+import Bree from './bree-serif.woff'
+import Dancing from './dancing-script.woff'
+import {Sun,Moon,createElement,PawPrint,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Square,Rotate3d,RotateCcw,Type,Upload,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers} from 'lucide'
+const icons={PawPrint,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Square,Rotate3d,RotateCcw,Type,Upload,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers}
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),dialog=document.querySelector('dialog')
+function refreshTheme(){
+  const dark=document.documentElement.classList.contains('dark')
+  $('theme').replaceChildren(createElement(dark?Sun:Moon))
+  $('theme').setAttribute('aria-pressed',String(dark))
+  $('theme').title=dark?'Switch to light mode':'Switch to dark mode'
+}
+$('theme').onclick=()=>{
+  const dark=document.documentElement.classList.toggle('dark')
+  try{localStorage.setItem('pawformTheme',dark?'dark':'light')}catch{}
+  refreshTheme()
+}
+refreshTheme()
+const fonts=new Map(),back=[],forward=[]
+let s={...initial},model,x=.12,y=-.055,zoom=1
+function add(name,b){
+let parsed=font(b),family='Font'+fonts.size
+let face=new FontFace(family,b);document.fonts.add(face);face.load().catch(()=>{})
+let opt=new Option(name,name);opt.style.fontFamily=family;$('type').add(opt);fonts.set(name,{parsed,family})}
+for(let [name,b] of Object.entries({'Mountains of Christmas':Winter,Pacifico,Lobster,Fredoka,'Bree Serif':Bree,'Dancing Script':Dancing,'Chewy':F0,'Berkshire Swash':F1,'Concert One':F2,'Grand Hotel':F3,'Ultra':F4,'Alfa Slab One':F5,'Leckerli One':F6,'Shrikhand':F7}))add(name,b)
+for(let [style,label] of Object.entries({Snowflake:'Snowflake',Heart:'Heart',Star:'Star',Ban:'None'})){
+$('styles').insertAdjacentHTML('beforeend','<button data-i="'+style+'" id="'+style+'">'+label+'</button>')
+$(style).onclick=()=>edit('style',style)}
+for(let [key,label] of Object.entries({base:'Base',paw:'Border',detail:'Details'}))
+$('colors').insertAdjacentHTML('beforeend','<label class=color><span></span>'+label+'<input type=color id='+key+'></label>')
+function slider(box,key,label,min,max,step=1,unit='mm'){
+$(box).insertAdjacentHTML('beforeend','<div class="row range field"><label for="'+key+'">'+label+'</label><input type=range min="'+min+'" max="'+max+'" step="'+step+'" id="'+key+'"><output id="'+key+'Val"></output></div>')
+$(key).dataset.unit=unit}
+slider('letter','size','Name size',35,150,1,'%')
+$('letter').insertAdjacentHTML('beforeend','<details id=more style="border:0;padding:0"><summary style="font-size:13px;color:var(--main)">Adjust lettering <span data-i=ChevronDown></span></summary><div id=extras></div></details>')
+slider('extras','lift','Move up',-3,3,.2)
+slider('extras','bold','Thicken',0,.6,.05)
+slider('sizing','width','Width',55,150)
+slider('sizing','thick','Base',1.6,5,.2)
+slider('sizing','raise','Border',.6,3,.2)
+slider('sizing','top','Details',.4,2,.2)
+slider('holes','hole','Hole size',3,9,.5)
+document.querySelectorAll('[data-i]').forEach(el=>{el.prepend(createElement(icons[el.dataset.i]));if(el.title)el.setAttribute('aria-label',el.title)})
+function draw(){if(model)paint(canvas,model,x,y,zoom);$('zoom').textContent=Math.round(zoom*100)+'%'}
+function refresh(){
+for(let [key,val] of Object.entries(s)){
+let el=$(key);if(!el)continue
+if(el.type=='checkbox')el.checked=val
+else if(el.value!=val)el.value=val
+if(el.type=='range')$(key+'Val').textContent=val+(el.dataset.unit=='%'?'%':' mm')
+if(el.type=='color')el.previousElementSibling.style.background=val}
+$('holes').hidden=!s.loop
+$('type').style.fontFamily=fonts.get(s.type).family
+$('count').textContent=s.name.length+' / 24'
+for(let btn of $('styles').children){btn.classList.toggle('active',btn.id==s.style);btn.setAttribute('aria-pressed',btn.id==s.style)}
+$('undo').disabled=!back.length;$('redo').disabled=!forward.length
+try{model=design(s,fonts.get(s.type).parsed)
+$('dimensions').querySelector('span').textContent=[model.width,model.height,model.z].map(v=>+v.toFixed(1)).join(' × ')+' mm'
+$('notice').textContent=model.warn;$('export').disabled=false;draw()
+try{localStorage.pawformWinter=JSON.stringify({...s,type:[...fonts.keys()].slice(0,14).includes(s.type)?s.type:'Pacifico'})}catch{}
+}catch(e){$('notice').textContent=e.message||'Try another font.';$('export').disabled=true;console.error(e)}}
+let last='',time=0
+function edit(key,value){
+if(key==last&&Date.now()-time<650&&key!='style'&&key!='heart'&&key!='reset'){}else back.push(s)
+if(back.length>100)back.shift()
+time=Date.now();last=key;forward.length=0
+s=key=='reset'?{...initial}:{...s,[key]:value};refresh()}
+for(let key in s)if($(key))$(key).oninput=e=>{let t=e.target;edit(key,t.type=='checkbox'?t.checked:t.type=='range'?+t.value:t.value)}
+$('reset').onclick=()=>{edit('reset');$('home').click()}
+$('undo').onclick=()=>{last='';forward.push(s);s=back.pop();refresh()}
+$('redo').onclick=()=>{last='';back.push(s);s=forward.pop();refresh()}
+$('upload').onclick=()=>$('file').click()
+$('file').onchange=async e=>{let file=e.target.files[0];if(!file)return
+try{let name=file.name.replace(/\.[^.]+$/,'')+' ('+(fonts.size-13)+')';add(name,new Uint8Array(await file.arrayBuffer()));edit('type',name)}
+catch{modal('Font unavailable','<p>Try a static .ttf, .otf or .woff font.</p>')}e.target.value=''}
+function magnify(k){zoom=Math.max(.4,Math.min(3,k));draw()}
+$('minus').onclick=()=>magnify(zoom-.1);$('plus').onclick=()=>magnify(zoom+.1)
+$('front').onclick=()=>{x=y=0;magnify(1)}
+$('home').onclick=()=>{x=.12;y=-.055;magnify(1)}
+canvas.onwheel=e=>{e.preventDefault();magnify(zoom*Math.exp(-e.deltaY*.001))}
+let drag
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,y]}
+canvas.onpointermove=e=>{if(drag){x=drag[2]+(e.clientY-drag[1])*.011;y=drag[3]+(e.clientX-drag[0])*.011;draw()}}
+canvas.onlostpointercapture=()=>drag=null
+new ResizeObserver(draw).observe(canvas)
+function modal(title,html){$('title').textContent=title;$('body').innerHTML=html;dialog.showModal()}
+$('close').onclick=()=>dialog.close()
+$('guide').onclick=()=>modal('Printing with Bambu Studio','<ol><li>For color, use File → Open Project and choose your 3MF. Importing geometry only can discard filament colors. Keep the backing flat at 100% scale.</li><li>Choose your actual printer, nozzle and filament profiles. The project starts with Generic PLA and a 0.4 mm nozzle. Check the assigned colors under Objects and match them to your AMS spools before printing.</li><li>For manual color changes, slice the STL at 0.2 mm with a 0.2 mm first layer. Swap filament once after the backing at '+s.thick.toFixed(1)+' mm. The border and name start together, so use the same color for both when swapping manually.</li><li>Review thin letters and the loop in Preview before printing.</li></ol>'+layers()+'<p>Edits save locally when available. Re-upload custom fonts after reopening.</p>')
+function layers(){return model?model.parts.map(p=>'<div class="row field"><span style="border:1px solid #0002;width:18px;height:18px;border-radius:50%;background:'+p.color+'"></span>'+p.title.replace('Border and decorations','Border')+' <small>'+p.color.toUpperCase()+'</small><span class=push>'+p.z.toFixed(1)+' – '+(p.z+p.h).toFixed(1)+' mm</span></div>').join(''):''}
+$('export').onclick=()=>{
+modal('Export ornament','<p>'+$('dimensions').innerText+' · Flat back</p><button class="format active" id=multi><span>3MF · Bambu Studio project<small>Open as a project to keep filament colors. Choose your printer and material before slicing.</small></span></button><button class=format id=single><span>STL · One solid<small>Single color or manual filament swaps</small></span></button>'+layers()+'<p id=error></p><button class=primary id=save>Download 3MF</button>')
+let stl=false
+for(let key of ['multi','single'])$(key).onclick=()=>{stl=key=='single';$('multi').classList.toggle('active',!stl);$('single').classList.toggle('active',stl);$('save').textContent=stl?'Download STL':'Download 3MF'}
+$('save').onclick=()=>{try{
+let a=document.createElement('a');a.download=(s.name.trim().replace(/[^\p{L}\d -]/gu,'')||'Pet')+(stl?'-Paw.stl':'-Paw-Color.3mf')
+a.href=URL.createObjectURL(new Blob([output(model,stl)],{type:'application/octet-stream'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);dialog.close()
+}catch(e){$('error').textContent=e.message}}}
+start().then(()=>{try{if(localStorage.pawformWinter)s={...s,...JSON.parse(localStorage.pawformWinter)}}catch{}refresh()}).catch(e=>$('notice').textContent=e.message)

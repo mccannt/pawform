@@ -1,0 +1,1 @@
+export const initial={name:'Blue',type:'Mountains of Christmas',size:100,bold:.1,lift:0,style:'Snowflake',heart:false,base:'#ff9227',paw:'#ffffff',detail:'#ffffff',width:90,thick:2.4,raise:1,top:1,hole:5.5,loop:true}

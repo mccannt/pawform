@@ -1,0 +1,7 @@
+node_modules/
+*.woff
+test.mjs
+test.3mf
+test.stl
+tests
+.DS_Store
