@@ -46,7 +46,7 @@ document.documentElement.classList.toggle('dark',themePreference?themePreference
 <footer><button class=chip id=bedView data-i=Ruler><span>Close-up</span></button><div class=cluster><button title="Zoom out" id=minus data-i=Minus></button><span id=zoom>100%</span><button title="Zoom in" id=plus data-i=Plus></button></div><button class=float title="Front view" id=front data-i=Square></button><button class=float title="Reset 3D view" id=home data-i=Rotate3d></button></footer>
 </section><aside><div class=row><h1>Paw ornament</h1><button id=reset class="push plain link" data-i=RotateCcw>Reset</button></div>
 <div class=field>
-<div class=row><label for=bed>Printer bed</label></div>
+<div class=row><label for=bed>Printer bed</label><label class="push row" style="font-size:13px">Show bed<input type=checkbox id=showBed checked autocomplete=off></label></div>
 <select id=bed aria-describedby=bedStatus>
 <option value=standard>Bambu P2S · P1S · X1 · A1 (256 × 256 mm)</option>
 <option value=mini>Bambu A1 mini (180 × 180 mm)</option>

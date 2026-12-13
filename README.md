@@ -20,4 +20,4 @@ GitHub Pages serves the docs directory on main. Include the rebuilt HTML when co
 
 ## Printer bed
 
-Choose a preset or enter a custom width and depth in millimeters. The rectangle represents the nominal bed footprint. The fit check includes the hanging loop and assumes the flat print orientation. Allow additional room in the slicer for excluded areas, brims and purge towers. Close-up, zoom and rotation only change the view. The 3MF stores the chosen footprint and centers the design. STL stores geometry only.
+Choose a preset or enter a custom width and depth in millimeters. The rectangle represents the nominal bed footprint. The fit check includes the hanging loop and assumes the flat print orientation. Allow additional room in the slicer for excluded areas, brims and purge towers. Drag to rotate the bed and ornament together. Show bed starts on. Toggle it without changing the viewing angle or zoom. Use Close-up for lettering and Fit bed to return to the full bed scale. These controls only affect the preview. The 3MF stores the chosen footprint and centers the design. STL stores geometry only.

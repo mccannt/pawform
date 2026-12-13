@@ -32,7 +32,7 @@ $('theme').onclick=()=>{
 }
 refreshTheme()
 const fonts=new Map(),back=[],forward=[]
-let s={...initial},model,x=0,y=0,zoom=1,showBed=true
+let s={...initial},model,x=0,y=0,zoom=1,closeUp=false
 function add(name,b){
 let parsed=font(b),family='Font'+fonts.size
 let face=new FontFace(family,b);document.fonts.add(face);face.load().catch(()=>{})
@@ -57,8 +57,8 @@ slider('sizing','top','Details',.4,2,.2)
 slider('holes','hole','Hole size',3,9,.5)
 document.querySelectorAll('[data-i]').forEach(el=>{el.prepend(createElement(icons[el.dataset.i]));if(el.title)el.setAttribute('aria-label',el.title)})
 function draw(){
-$('bedView').querySelector('span').textContent=showBed?'Close-up':'Show bed'
-if(model)paint(canvas,model,x,y,zoom,showBed);$('zoom').textContent=Math.round(zoom*100)+'%'}
+$('bedView').querySelector('span').textContent=closeUp?'Fit bed':'Close-up'
+if(model)paint(canvas,model,x,y,zoom,$('showBed').checked,closeUp);$('zoom').textContent=Math.round(zoom*100)+'%'}
 function refresh(){
 for(let [key,val] of Object.entries(s)){
 let el=$(key);if(!el)continue
@@ -83,7 +83,7 @@ try{localStorage.pawformWinter=JSON.stringify({...s,type:[...fonts.keys()].slice
 }catch(e){$('notice').textContent=e.message||'Try another font.';$('export').disabled=true;console.error(e)}}
 let last='',time=0
 function edit(key,value){
-if(key.startsWith('bed')||key==='reset'){showBed=true;x=y=0;zoom=1}
+if(key.startsWith('bed')||key==='reset'){closeUp=false;zoom=1}
 if(key==last&&Date.now()-time<650&&key!='style'&&key!='heart'&&key!='reset'){}else back.push(s)
 if(back.length>100)back.shift()
 time=Date.now();last=key;forward.length=0
@@ -96,13 +96,14 @@ $('upload').onclick=()=>$('file').click()
 $('file').onchange=async e=>{let file=e.target.files[0];if(!file)return
 try{let name=file.name.replace(/\.[^.]+$/,'')+' ('+(fonts.size-13)+')';add(name,new Uint8Array(await file.arrayBuffer()));edit('type',name)}
 catch{modal('Font unavailable','<p>Try a static .ttf, .otf or .woff font.</p>')}e.target.value=''}
-function magnify(k){zoom=Math.max(.4,Math.min(showBed?10:3,k));draw()}
+function magnify(k){zoom=Math.max(.4,Math.min(closeUp?3:10,k));draw()}
 $('minus').onclick=()=>magnify(zoom-.1);$('plus').onclick=()=>magnify(zoom+.1)
 $('front').onclick=()=>{x=y=0;magnify(1)}
-$('home').onclick=()=>{showBed=true;x=y=0;magnify(1)}
+$('home').onclick=()=>{closeUp=false;$('showBed').checked=true;x=y=0;magnify(1)}
 $('home').title='Fit printer bed'
 $('home').setAttribute('aria-label','Fit printer bed')
-$('bedView').onclick=()=>{showBed=!showBed;x=showBed?0:.12;y=showBed?0:-.055;magnify(1)}
+$('showBed').onchange=draw
+$('bedView').onclick=()=>{closeUp=!closeUp;magnify(1)}
 canvas.onwheel=e=>{e.preventDefault();magnify(zoom*Math.exp(-e.deltaY*.001))}
 let drag
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,y]}
