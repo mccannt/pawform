@@ -34,6 +34,10 @@ aside{overflow:auto;padding:26px 28px 38px;border-left:1px solid var(--line)}h1,
 @media(max-width:365px){#bed{font-size:12px;padding:0 3px}.chip#dimensions{font-size:10px}}
 section.studio,.dark section.studio{background:#53535b}
 .studio .hint{color:#efeff5;text-shadow:0 1px 3px #26262e}
+#home{font-size:13px;color:var(--main);gap:7px;white-space:nowrap}
+#home:hover{border-color:var(--main)}
+@media(max-width:800px){#home{font-size:12px;padding:0 8px;gap:4px}#home svg{width:15px}}
+@media(max-width:365px){footer .cluster span{min-width:39px;font-size:12px}footer .cluster{padding:0}#home svg{display:none}#home,#bedView{padding:0 6px}#reset{font-size:12px;gap:4px}}
 </style>
 <script>
 let themePreference
@@ -45,8 +49,8 @@ document.documentElement.classList.toggle('dark',themePreference?themePreference
 <div class=toolbar><div class=chip data-i=Box id=dimensions><span>Building preview…</span></div><div class="cluster push"><button id=undo title="Undo" data-i=Undo2></button><i></i><button id=redo title="Redo" data-i=Redo2></button></div></div>
 <div id=notice role=status></div>
 <div class=hint data-i=Mouse>Drag to rotate &nbsp; · &nbsp; Scroll to zoom</div>
-<footer><button class=chip id=bedView data-i=Ruler><span>Close-up</span></button><div class=cluster><button title="Zoom out" id=minus data-i=Minus></button><span id=zoom>100%</span><button title="Zoom in" id=plus data-i=Plus></button></div><button class=float title="Front view" id=front data-i=Square></button><button class=float title="Reset 3D view" id=home data-i=Rotate3d></button></footer>
-</section><aside><div class=row><h1>Paw ornament</h1><button id=reset class="push plain link" data-i=RotateCcw>Reset</button></div>
+<footer><button class=chip id=bedView data-i=Ruler><span>Close-up</span></button><div class=cluster><button title="Zoom out" id=minus data-i=Minus></button><span id=zoom>100%</span><button title="Zoom in" id=plus data-i=Plus></button></div><button class=float title="Front view" id=front data-i=Square></button><button class=chip title="Restore the angled bed view at 100% zoom" id=home data-i=RotateCcw>Reset view</button></footer>
+</section><aside><div class=row><h1>Paw ornament</h1><button id=reset class="push plain link" data-i=RotateCcw>Reset design</button></div>
 <div class=field>
 <div class=row><label for=bed>Printer bed</label><label class="push row" style="font-size:13px">Show bed<input type=checkbox id=showBed checked autocomplete=off></label></div>
 <select id=bed aria-describedby=bedStatus>

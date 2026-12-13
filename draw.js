@@ -18,8 +18,11 @@ const span=(W,H)=>[fitCos*W+fitSin*H,
 if(!closeUp&&model.bed){
   const W=Math.max(model.bed.width,model.width),H=Math.max(model.bed.depth,model.height)
   const [across,down]=span(W,H)
-  k=Math.min((w*(small?.87:.88))/across,
-    Math.max(60,h-(small?105:176))/Math.max(down,.48*Math.min(W,H)))*d*zoom
+  const angled=framing.tilt!==0
+  const availableHeight=Math.max(60,h-(small?105:176))
+  const frameHeight=angled&&!small?Math.min(availableHeight,h*.70):availableHeight
+  k=Math.min((w*(small?.87:angled?.74:.88))/across,
+    frameHeight/Math.max(down,.48*Math.min(W,H)))*d*zoom
   cy=(h/2-(small?-2:13))*d
 }else{
   const [across,down]=span(model.width,model.height)

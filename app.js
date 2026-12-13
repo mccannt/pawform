@@ -15,8 +15,8 @@ import Lobster from './lobster.woff'
 import Fredoka from './fredoka.woff'
 import Bree from './bree-serif.woff'
 import Dancing from './dancing-script.woff'
-import {Sun,Moon,createElement,PawPrint,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Square,Rotate3d,RotateCcw,Type,Upload,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers} from 'lucide'
-const icons={PawPrint,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Square,Rotate3d,RotateCcw,Type,Upload,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers}
+import {Sun,Moon,createElement,PawPrint,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Square,RotateCcw,Type,Upload,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers} from 'lucide'
+const icons={PawPrint,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Square,RotateCcw,Type,Upload,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers}
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),dialog=document.querySelector('dialog')
 function refreshTheme(){
   const dark=document.documentElement.classList.contains('dark')
@@ -32,7 +32,7 @@ $('theme').onclick=()=>{
 }
 refreshTheme()
 const fonts=new Map(),back=[],forward=[]
-const defaultTilt=.83,defaultYaw=.56
+const defaultTilt=.815,defaultYaw=.56
 let s={...initial},model,x=defaultTilt,y=defaultYaw,zoom=1,closeUp=false
 // Only explicit framing actions change the reference angles for 100% zoom.
 let framing={tilt:x,yaw:y}
@@ -108,9 +108,15 @@ catch{modal('Font unavailable','<p>Try a static .ttf, .otf or .woff font.</p>')}
 function magnify(k){zoom=Math.max(.4,Math.min(closeUp?3:10,k));draw()}
 $('minus').onclick=()=>magnify(zoom-.1);$('plus').onclick=()=>magnify(zoom+.1)
 $('front').onclick=()=>{x=y=0;fitView()}
-$('home').onclick=()=>{closeUp=false;$('showBed').checked=true;x=defaultTilt;y=defaultYaw;fitView()}
-$('home').title='Fit printer bed'
-$('home').setAttribute('aria-label','Fit printer bed')
+$('home').onclick=()=>{
+  drag=null
+  closeUp=false
+  $('showBed').checked=true
+  x=defaultTilt
+  y=defaultYaw
+  fitView()
+}
+$('home').setAttribute('aria-label','Reset view')
 $('showBed').onchange=draw
 $('bedView').onclick=()=>{closeUp=!closeUp;fitView()}
 canvas.onwheel=e=>{e.preventDefault();magnify(zoom*Math.exp(-e.deltaY*.001))}
