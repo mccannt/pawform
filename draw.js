@@ -10,8 +10,8 @@ if(showBed&&model.bed){
   const {width,depth}=model.bed
   const dark=document.documentElement.classList.contains('dark')
   k=Math.min((w-(small?54:100))/Math.max(width,model.width),
-    Math.max(45,h-(small?118:228))/Math.max(depth,model.height))*d*zoom
-  cy=(h/2-(small?0:16))*d
+    Math.max(45,h-(small?134:228))/Math.max(depth,model.height))*d*zoom
+  cy=(h/2-(small?-6:16))*d
   const W=width*k,H=depth*k
   ctx.save()
   ctx.translate(cx-W/2,cy-H/2)
