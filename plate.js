@@ -57,11 +57,13 @@ export function plate(ctx,model,plane,origin,k,d,tilt) {
   ctx.beginPath();ctx.roundRect(W/2-22,-2,44,1.8,.9);ctx.fill()
   ctx.fillStyle='#666670'
   ctx.beginPath();ctx.roundRect(W/2-22,-1.6,44,1.4,.7);ctx.fill()
-  ctx.save()
-  ctx.translate(8,12);ctx.rotate(Math.PI/2)
-  ctx.fillStyle='#cacbd1';ctx.font=font(8.4,900)
-  ctx.fillText(model.customPlate?'PawPrints':'Bambu Cool Plate',0,0)
-  ctx.restore()
+  if(model.customPlate){
+    ctx.save()
+    ctx.translate(8,12);ctx.rotate(Math.PI/2)
+    ctx.fillStyle='#cacbd1';ctx.font=font(8.4,900)
+    ctx.fillText('PawPrints',0,0)
+    ctx.restore()
+  }
   ctx.fillStyle='#d4d5d8'
   ctx.fillRect(W*.31,H+1,W*.25,7.6)
   ctx.fillStyle='#35353e'
