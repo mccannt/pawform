@@ -26,18 +26,21 @@ aside{overflow:auto;padding:26px 28px 38px;border-left:1px solid var(--line)}h1,
 #bed{font-size:13px;padding:0 8px;height:40px}
 #customBed{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
 #customBed input{width:100%;margin-top:5px;text-align:left;padding-left:10px}
-#bedView{font-size:13px;gap:6px;padding:0 12px}
+#bedView,#front{font-size:13px;gap:6px;padding:0 12px}
 #bedStatus{display:block;margin-top:6px}
 #bedStatus.invalid{color:#b33c20}
 .dark #bedStatus.invalid{color:#ffb39b}
-@media(max-width:800px){#bedView{min-height:33px;padding:0 8px;font-size:12px}footer{gap:5px;left:4px;right:4px}#bedView svg{display:none}}
+@media(max-width:800px){#bedView,#front{min-height:33px;padding:0 8px;font-size:12px}footer{gap:5px;left:4px;right:4px}#bedView svg,#front svg{display:none}}
 @media(max-width:365px){#bed{font-size:12px;padding:0 3px}.chip#dimensions{font-size:10px}}
 section.studio,.dark section.studio{background:#53535b}
 .studio .hint{color:#efeff5;text-shadow:0 1px 3px #26262e}
 #home{font-size:13px;color:var(--main);gap:7px;white-space:nowrap}
 #home:hover{border-color:var(--main)}
 @media(max-width:800px){#home{font-size:12px;padding:0 8px;gap:4px}#home svg{width:15px}}
-@media(max-width:365px){footer .cluster span{min-width:39px;font-size:12px}footer .cluster{padding:0}#home svg{display:none}#home,#bedView{padding:0 6px}#reset{font-size:12px;gap:4px}}
+@media(max-width:390px){footer .cluster span{min-width:39px;font-size:12px}footer .cluster{padding:0}#home svg{display:none}#home,#bedView,#front{padding:0 6px}#reset{font-size:12px;gap:4px}}
+footer button{white-space:nowrap}
+@media(max-width:340px){footer{gap:3px}footer #home,footer #front,footer #bedView{padding:0 4px;font-size:11px}footer .cluster button{width:30px}}
+@media(min-width:801px) and (max-width:930px){footer{left:5px;right:5px;gap:6px}#bedView svg,#front svg{display:none}footer #home,footer #front,footer #bedView{padding:0 8px}}
 </style>
 <script>
 let themePreference
@@ -49,7 +52,7 @@ document.documentElement.classList.toggle('dark',themePreference?themePreference
 <div class=toolbar><div class=chip data-i=Box id=dimensions><span>Building preview…</span></div><div class="cluster push"><button id=undo title="Undo" data-i=Undo2></button><i></i><button id=redo title="Redo" data-i=Redo2></button></div></div>
 <div id=notice role=status></div>
 <div class=hint data-i=Mouse>Drag to rotate &nbsp; · &nbsp; Scroll to zoom</div>
-<footer><button class=chip id=bedView data-i=Ruler><span>Close-up</span></button><div class=cluster><button title="Zoom out" id=minus data-i=Minus></button><span id=zoom>100%</span><button title="Zoom in" id=plus data-i=Plus></button></div><button class=float title="Front view" id=front data-i=Square></button><button class=chip title="Restore the angled bed view at 100% zoom" id=home data-i=RotateCcw>Reset view</button></footer>
+<footer><button class=chip id=bedView data-i=Ruler><span>Close-up</span></button><div class=cluster><button title="Zoom out" id=minus data-i=Minus></button><span id=zoom>100%</span><button title="Zoom in" id=plus data-i=Plus></button></div><button class=chip title="Look straight down at the plate" aria-label="Top view" id=front data-i=Grid2x2>Top view</button><button class=chip title="Restore the angled bed view at 100% zoom" id=home data-i=RotateCcw>Reset view</button></footer>
 </section><aside><div class=row><h1>Paw ornament</h1><button id=reset class="push plain link" data-i=RotateCcw>Reset design</button></div>
 <div class=field>
 <div class=row><label for=bed>Printer bed</label><label class="push row" style="font-size:13px">Show bed<input type=checkbox id=showBed checked autocomplete=off></label></div>

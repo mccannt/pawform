@@ -15,8 +15,8 @@ import Lobster from './lobster.woff'
 import Fredoka from './fredoka.woff'
 import Bree from './bree-serif.woff'
 import Dancing from './dancing-script.woff'
-import {Sun,Moon,createElement,PawPrint,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Square,RotateCcw,Type,Upload,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers} from 'lucide'
-const icons={PawPrint,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Square,RotateCcw,Type,Upload,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers}
+import {Sun,Moon,createElement,PawPrint,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers} from 'lucide'
+const icons={PawPrint,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers}
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),dialog=document.querySelector('dialog')
 function refreshTheme(){
   const dark=document.documentElement.classList.contains('dark')
@@ -63,7 +63,7 @@ slider('sizing','thick','Base',1.6,5,.2)
 slider('sizing','raise','Border',.6,3,.2)
 slider('sizing','top','Details',.4,2,.2)
 slider('holes','hole','Hole size',3,9,.5)
-document.querySelectorAll('[data-i]').forEach(el=>{el.prepend(createElement(icons[el.dataset.i]));if(el.title)el.setAttribute('aria-label',el.title)})
+document.querySelectorAll('[data-i]').forEach(el=>{el.prepend(createElement(icons[el.dataset.i]));if(el.title&&!el.hasAttribute("aria-label"))el.setAttribute('aria-label',el.title)})
 function draw(){
 canvas.parentElement.classList.toggle('studio', $('showBed').checked)
 $('bedView').querySelector('span').textContent=closeUp?'Fit bed':'Close-up'
