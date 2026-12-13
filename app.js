@@ -15,8 +15,8 @@ import Lobster from './lobster.woff'
 import Fredoka from './fredoka.woff'
 import Bree from './bree-serif.woff'
 import Dancing from './dancing-script.woff'
-import {Sun,Moon,createElement,PawPrint,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers} from 'lucide'
-const icons={PawPrint,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers}
+import {Sun,Moon,createElement,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers} from 'lucide'
+const icons={Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers}
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),dialog=document.querySelector('dialog')
 function refreshTheme(){
   const dark=document.documentElement.classList.contains('dark')
