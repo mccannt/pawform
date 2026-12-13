@@ -1,3 +1,4 @@
+import {bedSize} from './settings'
 import init from 'manifold-3d'
 import ot from 'opentype.js'
 import {zipSync,strToU8} from 'fflate'
@@ -102,12 +103,17 @@ if(h*k*scale<7||k*scale<.24)warn+=(warn?' ':'')+'Fine lettering. Check the strok
 if(ornaments.length)put('Details',own(own(cross(ornaments).simplify(.012)).scale(scale)),s.detail,s.top)
 z=Math.max(z,s.thick+s.raise)
 let {min,max}=base.bounds()
-return {parts,width:s.width,height:max[1]-min[1],cy:(max[1]+min[1])/2,z,warn}}
+const bed=bedSize(s),height=max[1]-min[1]
+const bedError=!bed?'Enter a bed width and depth from 1 to 5000 mm.':
+  s.width>bed.width||height>bed.depth?'Ornament exceeds the bed. Reduce its width or choose a larger bed.':''
+return {bed,bedError,parts,width:s.width,height,cy:(max[1]+min[1])/2,z,warn}}
 function meshed(m){
 if(m.status()!='NoError'||m.isEmpty())throw Error('Could not build this shape. Try a different font.')
 let {vertProperties:v,triVerts:t}=m.getMesh()
 return {v,t}}
 export function output(model,stl){
+if(model.bedError)throw Error(model.bedError)
+const {width:W,depth:D}=model.bed
 clear()
 try{
 let solids=model.parts.map(p=>own(own(cross(p.paths).extrude(p.h)).translate(0,0,p.z)))
@@ -124,7 +130,7 @@ const palette=[...new Set(model.parts.map(p=>p.color.toUpperCase()))]
 const project={
   name:'project_settings',from:'project',version:'02.00.00.00',
   filament_is_support:palette.map(()=>'0'),filament_soluble:palette.map(()=>'0'),
-  printable_area:['0x0','180x0','180x180','0x180'],printable_height:'180',layer_height:'0.2',
+  printable_area:['0x0',W+'x0',W+'x'+D,'0x'+D],printable_height:'180',layer_height:'0.2',
   printer_settings_id:'',printer_model:'',printer_variant:'',print_settings_id:'',nozzle_diameter:['0.4'],filament_ids:palette.map(()=>'GFL99'),filament_map:palette.map(()=>'1'),
   filament_colour:palette,filament_type:palette.map(()=>'PLA'),
   filament_settings_id:palette.map(()=>'Generic PLA'),
@@ -145,7 +151,7 @@ let xml=s=>strToU8('<?xml version="1.0" encoding="UTF-8"?>'+s)
 return zipSync({
 '[Content_Types].xml':xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="application/xml"/></Types>'),
 '_rels/.rels':xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'),
-'3D/3dmodel.model':xml('<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"><metadata name="Application">BambuStudio-02.00.00.00</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Designer">Pawform</metadata><resources><basematerials id="9">'+materials+'</basematerials>'+objects+'<object id="10" type="model" name="Paw ornament"><components>'+components+'</components></object></resources><build><item objectid="10" transform="1 0 0 0 1 0 0 0 1 90 90 0"/></build></model>'),
+'3D/3dmodel.model':xml('<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"><metadata name="Application">BambuStudio-02.00.00.00</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Designer">Pawform</metadata><resources><basematerials id="9">'+materials+'</basematerials>'+objects+'<object id="10" type="model" name="Paw ornament"><components>'+components+'</components></object></resources><build><item objectid="10" transform="1 0 0 0 1 0 0 0 1 '+(W/2)+' '+(D/2-model.cy)+' 0"/></build></model>'),
 'Metadata/project_settings.config':strToU8(JSON.stringify(project,null,2)),
 'Metadata/model_settings.config':xml('<config><object id="10"><metadata key="name" value="Paw ornament"/><metadata key="extruder" value="1"/>'+config+'</object><plate><metadata key="plater_id" value="1"/><metadata key="locked" value="false"/><model_instance><metadata key="object_id" value="10"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="1"/></model_instance></plate></config>')})
 }finally{clear()}}

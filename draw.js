@@ -1,11 +1,44 @@
 
 const shade=(hex,k)=>'rgb('+hex.slice(1).match(/../g).map(x=>Math.round(k>1?255-(255-parseInt(x,16))*(2-k):parseInt(x,16)*k)).join(',')+')'
-export function paint(canvas,model,x,y,zoom){
+export function paint(canvas,model,x,y,zoom,showBed){
 let w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,Math.max(1.5,devicePixelRatio))
 canvas.width=w*d;canvas.height=h*d
 let ctx=canvas.getContext('2d'),small=matchMedia('(max-width:800px)').matches
 let k=Math.min(w*(small?.72:.74)/model.width,(h-(small?80:185))*.89/model.height,7.7)*zoom*d
 let a=Math.cos(x),b=Math.sin(x),c=Math.cos(y),e=Math.sin(y),cx=w*d/2,cy=(h/2-(small?0:14))*d
+if(showBed&&model.bed){
+  const {width,depth}=model.bed
+  const dark=document.documentElement.classList.contains('dark')
+  k=Math.min((w-(small?54:100))/Math.max(width,model.width),
+    Math.max(45,h-(small?118:228))/Math.max(depth,model.height))*d*zoom
+  cy=(h/2-(small?0:16))*d
+  const W=width*k,H=depth*k
+  ctx.save()
+  ctx.translate(cx-W/2,cy-H/2)
+  ctx.fillStyle=dark?'#222536':'#fdfdff'
+  ctx.fillRect(0,0,W,H)
+  const step=k/d<.45?50:10
+  for(let major of [false,true]){
+    ctx.beginPath()
+    for(let u=step;u<width;u+=step)if((u%(step*5)===0)===major){ctx.moveTo(u*k,0);ctx.lineTo(u*k,H)}
+    for(let v=step;v<depth;v+=step)if((v%(step*5)===0)===major){ctx.moveTo(0,H-v*k);ctx.lineTo(W,H-v*k)}
+    ctx.strokeStyle=dark?(major?'#474e67':'#32374c'):(major?'#cdd1e6':'#e7e9f4')
+    ctx.lineWidth=d*(major?1:.75)
+    ctx.stroke()
+  }
+  ctx.strokeStyle=model.bedError?'#ef7047':(dark?'#9189c8':'#9694be')
+  ctx.lineWidth=1.4*d
+  ctx.strokeRect(0,0,W,H)
+  ctx.textAlign='center'
+  ctx.textBaseline='middle'
+  ctx.fillStyle=dark?'#cbc9e9':'#545575'
+  ctx.font='800 '+(small?11:13)*d+'px Nunito, sans-serif'
+  ctx.fillText(width+' mm',W/2,-13*d)
+  ctx.translate(-14*d,H/2)
+  ctx.rotate(-Math.PI/2)
+  ctx.fillText(depth+' mm',0,0)
+  ctx.restore()
+}
 let front=a*c>0
 let layers=model.parts.map(p=>{
 let path=new Path2D()
