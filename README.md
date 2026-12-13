@@ -1,6 +1,6 @@
-# Pawform
+# PawPrints
 
-[Open Pawform](https://mccannt.github.io/pawform/) to personalize a paw ornament and download a 3D model. Rotate the preview, choose a font or upload your own, and adjust the colors, lettering, decorations, thickness and hanging loop.
+[Open PawPrints](https://mccannt.github.io/pawform/) to personalize a paw ornament and download a 3D model. Rotate the preview, choose a font or upload your own, and adjust the colors, lettering, decorations, thickness and hanging loop.
 
 ## Using the designer
 
