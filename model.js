@@ -1,3 +1,4 @@
+import {thumbnail} from './thumbnail'
 import {bedSize} from './settings'
 import init from 'manifold-3d'
 import ot from 'opentype.js'
@@ -106,14 +107,16 @@ let {min,max}=base.bounds()
 const bed=bedSize(s),height=max[1]-min[1]
 const bedError=!bed?'Enter a bed width and depth from 1 to 5000 mm.':
   s.width>bed.width||height>bed.depth?'Ornament exceeds the bed. Reduce its width or choose a larger bed.':''
-return {bed,bedError,parts,width:s.width,height,cy:(max[1]+min[1])/2,z,warn}}
+const palette=[...new Set(parts.map(p=>p.color.toUpperCase()))]
+for(const part of parts)part.slot=1+palette.indexOf(part.color.toUpperCase())
+return {bed,bedError,parts,palette,width:s.width,height,cy:(max[1]+min[1])/2,z,warn}}
 function meshed(m){
 if(m.status()!='NoError'||m.isEmpty())throw Error('Could not build this shape. Try a different font.')
 let {vertProperties:v,triVerts:t}=m.getMesh()
 return {v,t}}
-export function output(model,stl){
+export function output(model,stl,useSlots=false){
 if(model.bedError)throw Error(model.bedError)
-const {width:W,depth:D}=model.bed
+
 clear()
 try{
 let solids=model.parts.map(p=>own(own(cross(p.paths).extrude(p.h)).translate(0,0,p.z)))
@@ -126,32 +129,33 @@ let a=3*t[i],b=3*t[i+1],c=3*t[i+2],n=[0,1,2].map(j=>{let k=(j+1)%3,l=(j+2)%3;ret
 let d=Math.hypot(...n)||1
 ;[...n.map(x=>x/d),...v.slice(a,a+3),...v.slice(b,b+3),...v.slice(c,c+3)].forEach((x,j)=>view.setFloat32(84+i/3*50+j*4,x,true))}
 return data}
-const palette=[...new Set(model.parts.map(p=>p.color.toUpperCase()))]
-const project={
-  name:'project_settings',from:'project',version:'02.00.00.00',
-  filament_is_support:palette.map(()=>'0'),filament_soluble:palette.map(()=>'0'),
-  printable_area:['0x0',W+'x0',W+'x'+D,'0x'+D],printable_height:'180',layer_height:'0.2',
-  printer_settings_id:'',printer_model:'',printer_variant:'',print_settings_id:'',nozzle_diameter:['0.4'],filament_ids:palette.map(()=>'GFL99'),filament_map:palette.map(()=>'1'),
-  filament_colour:palette,filament_type:palette.map(()=>'PLA'),
-  filament_settings_id:palette.map(()=>'Generic PLA'),
-  filament_diameter:palette.map(()=>'1.75')
-}
-let components='',objects='',materials='',config=''
+// Standard multipart model. Keep filament hints scoped to parts and never
+// serialize the preview bed, slicing settings or a printer profile.
+let components='',objects='',config=''
+// Explicit Materials Extension colors on every face also work when the
+// slicer ignores the object's default material or part-level slot hint.
+const colors=model.palette.map(color=>'<m:color color="'+color+'"/>').join('')
 solids.forEach((m,i)=>{
 let {v,t}=meshed(m),id=i+1,p=model.parts[i]
-materials+='<base name="'+p.title+'" displaycolor="'+p.color+'FF"/>'
-objects+='<object id="'+id+'" type="model" name="'+p.title+'" pid="9" pindex="'+i+'"><mesh><vertices>'
+objects+='<object id="'+id+'" type="model" name="'+p.title+'" pid="9" pindex="'+(p.slot-1)+'"><mesh><vertices>'
 for(let j=0;j<v.length;j+=3)objects+='<vertex x="'+v[j]+'" y="'+v[j+1]+'" z="'+v[j+2]+'"/>'
 objects+='</vertices><triangles>'
-for(let j=0;j<t.length;j+=3)objects+='<triangle v1="'+t[j]+'" v2="'+t[j+1]+'" v3="'+t[j+2]+'"/>'
+const index=p.slot-1
+// Native Bambu facet paint takes precedence over color matching. Use it
+// only for a user who wants to map directly to existing filament numbers.
+const codes=['4','8','0C','1C','2C','3C']
+const native=useSlots?' paint_color="'+codes[index]+'"':''
+const paint=native+' pid="9" p1="'+index+'" p2="'+index+'" p3="'+index+'"'
+for(let j=0;j<t.length;j+=3)objects+='<triangle v1="'+t[j]+'" v2="'+t[j+1]+'" v3="'+t[j+2]+'"'+paint+'/>'
 objects+='</triangles></mesh></object>'
 components+='<component objectid="'+id+'"/>'
-config+='<part id="'+id+'" subtype="normal_part"><metadata key="name" value="'+p.title+'"/><metadata key="extruder" value="'+(1+palette.indexOf(p.color.toUpperCase()))+'"/></part>'})
+config+='<part id="'+id+'" subtype="normal_part"><metadata key="name" value="'+p.title+'"/><metadata key="extruder" value="'+(p.slot)+'"/></part>'})
 let xml=s=>strToU8('<?xml version="1.0" encoding="UTF-8"?>'+s)
+let preview=thumbnail(model)
 return zipSync({
-'[Content_Types].xml':xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="application/xml"/></Types>'),
-'_rels/.rels':xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'),
-'3D/3dmodel.model':xml('<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"><metadata name="Application">BambuStudio-02.00.00.00</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Designer">PawPrints</metadata><resources><basematerials id="9">'+materials+'</basematerials>'+objects+'<object id="10" type="model" name="Paw ornament"><components>'+components+'</components></object></resources><build><item objectid="10" transform="1 0 0 0 1 0 0 0 1 '+(W/2)+' '+(D/2-model.cy)+' 0"/></build></model>'),
-'Metadata/project_settings.config':strToU8(JSON.stringify(project,null,2)),
-'Metadata/model_settings.config':xml('<config><object id="10"><metadata key="name" value="Paw ornament"/><metadata key="extruder" value="1"/>'+config+'</object><plate><metadata key="plater_id" value="1"/><metadata key="locked" value="false"/><model_instance><metadata key="object_id" value="10"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="1"/></model_instance></plate></config>')})
+'Metadata/thumbnail.png':preview,
+'[Content_Types].xml':xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="png" ContentType="image/png"/><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="application/xml"/></Types>'),
+'_rels/.rels':xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/><Relationship Target="/Metadata/thumbnail.png" Id="rel1" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"/></Relationships>'),
+'3D/3dmodel.model':xml('<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02"><metadata name="Application">PawPrints</metadata><metadata name="Designer">PawPrints</metadata><resources><m:colorgroup id="9">'+colors+'</m:colorgroup>'+objects+'<object id="10" type="model" name="Paw ornament"><components>'+components+'</components></object></resources><build><item objectid="10" transform="1 0 0 0 1 0 0 0 1 0 '+(-model.cy)+' 0"/></build></model>'),
+'Metadata/model_settings.config':xml('<config><object id="10"><metadata key="name" value="Paw ornament"/><metadata key="extruder" value="1"/>'+config+'</object></config>')})
 }finally{clear()}}

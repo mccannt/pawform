@@ -1,3 +1,4 @@
+import {profiles,defaults,colorProject} from './project'
 import {start,font,design,output} from './model'
 import {initial} from './settings'
 import {paint} from './draw'
@@ -127,14 +128,40 @@ canvas.onlostpointercapture=()=>drag=null
 new ResizeObserver(draw).observe(canvas)
 function modal(title,html){$('title').textContent=title;$('body').innerHTML=html;dialog.showModal()}
 $('close').onclick=()=>dialog.close()
-$('guide').onclick=()=>modal('Printing with Bambu Studio','<ol><li>For color, use File → Open Project and choose your 3MF. Importing geometry only can discard filament colors. Keep the backing flat at 100% scale.</li><li>Choose your actual printer, nozzle and filament profiles. The project starts with Generic PLA and a 0.4 mm nozzle. Check the assigned colors under Objects and match them to your AMS spools before printing.</li><li>For manual color changes, slice the STL at 0.2 mm with a 0.2 mm first layer. Swap filament once after the backing at '+s.thick.toFixed(1)+' mm. The border and name start together, so use the same color for both when swapping manually.</li><li>Review thin letters and the loop in Preview before printing.</li></ol>'+layers()+'<p>Edits save locally when available. Re-upload custom fonts after reopening.</p>')
+$('guide').onclick=()=>modal('Printing with Bambu Studio','<ol><li>For color, use File → Open Project and choose your 3MF. Importing geometry only can discard filament colors. Keep the backing flat at 100% scale.</li><li>Choose your actual printer, nozzle and filament profiles. Choose the matching system profiles in Export. The project uses PLA Basic. To leave your current printer and process selected, use a model-only export and match the filaments. Check the assigned colors under Objects and match them to your AMS spools before printing.</li><li>For manual color changes, slice the STL at 0.2 mm with a 0.2 mm first layer. Swap filament once after the backing at '+s.thick.toFixed(1)+' mm. The border and name start together, so use the same color for both when swapping manually.</li><li>Review thin letters and the loop in Preview before printing.</li></ol>'+layers()+'<p>Edits save locally when available. Re-upload custom fonts after reopening.</p>')
 function layers(){return model?model.parts.map(p=>'<div class="row field"><span style="border:1px solid #0002;width:18px;height:18px;border-radius:50%;background:'+p.color+'"></span>'+p.title.replace('Border and decorations','Border')+' <small>'+p.color.toUpperCase()+'</small><span class=push>'+p.z.toFixed(1)+' – '+(p.z+p.h).toFixed(1)+' mm</span></div>').join(''):''}
 $('export').onclick=()=>{
-modal('Export ornament','<p>'+$('dimensions').innerText+' · Flat back<br>Bed '+model.bed.width+' × '+model.bed.depth+' mm</p><button class="format active" id=multi><span>3MF · Bambu Studio project<small>Open as a project to keep filament colors. Choose your printer and material before slicing.</small></span></button><button class=format id=single><span>STL · One solid<small>Single color or manual filament swaps</small></span></button>'+layers()+'<p id=error></p><button class=primary id=save>Download 3MF</button>')
+const m=model
+modal('Export ornament','<p>'+$('dimensions').innerText+' · Flat back<br>Preview bed '+model.bed.width+' × '+model.bed.depth+' mm</p><button class="format active" id=multi><span>3MF · Multicolor<small>Keep design colors or use your current filament slots.</small></span></button><button class=format id=single><span>STL · One solid<small>Single color or manual filament swaps</small></span></button><div id=mapHelp><label class=field>Color handling<select id=handling><option value=project>Bambu project · Keep design colors</option><option value=match>Model only · Match colors manually</option><option value=slots>Model only · Use existing slots</option></select></label><div id=system><label class=field>Printer and nozzle<select id=machine></select></label><label class=field>System process<select id=process></select></label></div><small id=how></small><p>Filament slots</p><div id=legend></div></div><details><summary>Layer heights</summary>'+layers()+'</details><p id=error></p><button class=primary id=save>Download 3MF</button>')
+ for(const slot of [...new Set(m.parts.map(p=>p.slot))].sort()){
+ const color=m.palette[slot-1], names=m.parts.filter(p=>p.slot==slot).map(p=>p.title).join(', ')
+ $('legend').insertAdjacentHTML('beforeend','<div class="row" style="margin:6px 0"><span class=swatch style="flex:none;background:'+color+'"></span><b>'+slot+'</b> '+names+'<small class=push>'+color+'</small></div>')
+}
+let saved={}
+ try{saved=JSON.parse(localStorage.getItem('pawPrinter-'+s.bed)||localStorage.getItem('truckPrinter-'+s.bed)||'{}')}catch{}
+ for(let name of Object.keys(profiles))$('machine').add(new Option(name,name))
+ $('machine').value=profiles[saved.machine]?saved.machine:defaults[s.bed]||defaults.standard
+ $('machine').onchange=()=>{
+  const choices=profiles[$('machine').value][3]
+  $('process').replaceChildren(...choices.map(n=>new Option(n,n)))
+  if(choices.includes(saved.process))$('process').value=saved.process
+ }
+ $('machine').onchange()
+ $('handling').onchange=()=>{
+  let mode=$('handling').value
+  $('system').hidden=mode!='project'
+  $('how').textContent=mode=='project'?'Open as a project to load these colors and the selected system profiles. Check PLA Basic and your spool mapping before printing.':mode=='slots'?'Assigns paint by number using your current filament colors.':'Match filaments in Bambu Studio. Skip removes the paint.'
+ }
+ if(['project','slots','match'].includes(saved.mode))$('handling').value=saved.mode
+ $('handling').onchange()
 let stl=false
-for(let key of ['multi','single'])$(key).onclick=()=>{stl=key=='single';$('multi').classList.toggle('active',!stl);$('single').classList.toggle('active',stl);$('save').textContent=stl?'Download STL':'Download 3MF'}
+for(let key of ['multi','single'])$(key).onclick=()=>{stl=key=='single';$('mapHelp').hidden=stl;$('error').textContent='';$('multi').classList.toggle('active',!stl);$('single').classList.toggle('active',stl);$('save').textContent=stl?'Download STL':'Download 3MF'}
 $('save').onclick=()=>{try{
-let a=document.createElement('a');a.download=(s.name.trim().replace(/[^\p{L}\d -]/gu,'')||'Pet')+(stl?'-Paw.stl':'-Paw-Color.3mf')
-a.href=URL.createObjectURL(new Blob([output(model,stl)],{type:'application/octet-stream'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);dialog.close()
+const mode=$('handling').value,machine=$('machine').value,process=$('process').value
+const bytes=stl?output(m,true):mode==='project'?colorProject(m,machine,process):output(m,false,mode==='slots')
+if(!stl)try{localStorage.setItem('pawPrinter-'+s.bed,JSON.stringify({machine,process,mode}))}catch{}
+const suffix={project:'Color',match:'Model',slots:'Slots'}
+let a=document.createElement('a');a.download=(s.name.trim().replace(/[^\p{L}\d -]/gu,'')||'Pet')+(stl?'-Paw.stl':'-Paw-'+suffix[mode]+'.3mf')
+a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);dialog.close()
 }catch(e){$('error').textContent=e.message}}}
 start().then(()=>{try{if(localStorage.pawformWinter)s={...s,...JSON.parse(localStorage.pawformWinter)}}catch{}refresh()}).catch(e=>$('notice').textContent=e.message)
