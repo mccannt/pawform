@@ -121,10 +121,32 @@ $('home').setAttribute('aria-label','Reset view')
 $('showBed').onchange=draw
 $('bedView').onclick=()=>{closeUp=!closeUp;fitView()}
 canvas.onwheel=e=>{e.preventDefault();magnify(zoom*Math.exp(-e.deltaY*.001))}
-let drag
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,y]}
-canvas.onpointermove=e=>{if(drag){x=drag[2]+(e.clientY-drag[1])*.011;y=drag[3]+(e.clientX-drag[0])*.011;draw()}}
-canvas.onlostpointercapture=()=>drag=null
+// Bambu Studio medium orbit sensitivity, expressed in CSS pixels.
+const radiansPerPixel=.4*Math.PI/180
+let drag,points=new Map(),pinch
+canvas.onpointerdown=e=>{
+ canvas.setPointerCapture(e.pointerId)
+ points.set(e.pointerId,[e.clientX,e.clientY])
+ drag={left:e.clientX,top:e.clientY,tap:true}
+ if(points.size>1){drag=null;pinch=[distance(),zoom]}
+}
+function distance(){let [a,b]=points.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
+canvas.onpointermove=e=>{
+ if(!points.has(e.pointerId))return
+ points.set(e.pointerId,[e.clientX,e.clientY])
+ if(points.size>1)return magnify(pinch[1]*distance()/Math.max(1,pinch[0]))
+ if(!drag)return
+ const dx=e.clientX-drag.left,dy=e.clientY-drag.top
+ if(drag.tap&&Math.hypot(dx,dy)<=4)return
+ drag.tap=false
+ drag.left=e.clientX
+ drag.top=e.clientY
+ // Advance the anchor even at either pole so reversing is immediate.
+ x=Math.max(0,Math.min(Math.PI,x-dy*radiansPerPixel))
+ y-=dx*radiansPerPixel
+ draw()
+}
+canvas.onlostpointercapture=e=>{points.delete(e.pointerId);drag=null}
 new ResizeObserver(draw).observe(canvas)
 function modal(title,html){$('title').textContent=title;$('body').innerHTML=html;dialog.showModal()}
 $('close').onclick=()=>dialog.close()
