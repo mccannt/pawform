@@ -1,3 +1,36 @@
+// Reuse the header artwork so the plate and app share the same four-toe paw.
+let pawMark
+function drawBrand(ctx){
+  if(!pawMark){
+    const svg=document.querySelector('#logo svg')
+    pawMark=new Path2D(svg.querySelector('path').getAttribute('d'))
+    for(const toe of svg.querySelectorAll('ellipse')){
+      const pad=new Path2D()
+      pad.ellipse(toe.cx.baseVal.value,toe.cy.baseVal.value,toe.rx.baseVal.value,toe.ry.baseVal.value,0,0,2*Math.PI)
+      pawMark.addPath(pad,toe.transform.baseVal.getItem(0).matrix)
+    }
+  }
+  ctx.save()
+  ctx.translate(12,16)
+  ctx.rotate(Math.PI/2)
+  ctx.fillStyle='#8a78f5'
+  ctx.beginPath()
+  ctx.roundRect(-7,-7,14,14,4)
+  ctx.fill()
+  ctx.save()
+  ctx.rotate(-14*Math.PI/180)
+  ctx.scale(.35,.35)
+  ctx.translate(-16,-16)
+  ctx.fillStyle='#fff'
+  ctx.fill(pawMark)
+  ctx.restore()
+  ctx.font='900 11px Nunito, sans-serif'
+  ctx.textBaseline='middle'
+  ctx.fillStyle='#edeef7'
+  ctx.fillText('PawPrints',10,.5)
+  ctx.restore()
+}
+
 // Plate coordinates are millimeters, with (0, 0) at the back left.
 // Only the preview uses this artwork. The physical bed footprint stays rectangular.
 export function plate(ctx,model,plane,origin,k,d,tilt) {
@@ -57,13 +90,7 @@ export function plate(ctx,model,plane,origin,k,d,tilt) {
   ctx.beginPath();ctx.roundRect(W/2-22,-2,44,1.8,.9);ctx.fill()
   ctx.fillStyle='#666670'
   ctx.beginPath();ctx.roundRect(W/2-22,-1.6,44,1.4,.7);ctx.fill()
-  if(model.customPlate){
-    ctx.save()
-    ctx.translate(8,12);ctx.rotate(Math.PI/2)
-    ctx.fillStyle='#cacbd1';ctx.font=font(8.4,900)
-    ctx.fillText('PawPrints',0,0)
-    ctx.restore()
-  }
+  drawBrand(ctx)
   ctx.fillStyle='#d4d5d8'
   ctx.fillRect(W*.31,H+1,W*.25,7.6)
   ctx.fillStyle='#35353e'

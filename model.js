@@ -106,7 +106,7 @@ let {min,max}=base.bounds()
 const bed=bedSize(s),height=max[1]-min[1]
 const bedError=!bed?'Enter a bed width and depth from 1 to 5000 mm.':
   s.width>bed.width||height>bed.depth?'Ornament exceeds the bed. Reduce its width or choose a larger bed.':''
-return {customPlate:s.bed==='custom',bed,bedError,parts,width:s.width,height,cy:(max[1]+min[1])/2,z,warn}}
+return {bed,bedError,parts,width:s.width,height,cy:(max[1]+min[1])/2,z,warn}}
 function meshed(m){
 if(m.status()!='NoError'||m.isEmpty())throw Error('Could not build this shape. Try a different font.')
 let {vertProperties:v,triVerts:t}=m.getMesh()
